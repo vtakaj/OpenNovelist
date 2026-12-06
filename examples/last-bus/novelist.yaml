@@ -1,0 +1,15 @@
+# 試し書き用の設定。利用枠を使いすぎないよう、字数を短く、改稿の往復を1回にしている
+language: ja
+backend: auto
+models:
+  default: claude-opus-5-5
+effort:
+  default: medium
+scene:
+  target_chars: 1500
+  min_ratio: 0.6
+  max_ratio: 1.6
+  max_revisions: 1
+critics: [continuity, style, reader]
+refusal_fallback: true
+git_commit: false

@@ -1,0 +1,26 @@
+# OpenNovelist の設定
+language: ja
+
+# モデルの呼び出し方。auto は、API キーがあれば anthropic、なければ claude コマンドを使う
+backend: auto   # auto / anthropic / claude-cli
+
+# 役割ごとのモデル。書いていない役割は default を使う
+# 役割：planner, researcher, designer, writer, critic_continuity, critic_style, critic_reader, ledger, auditor
+models:
+  default: claude-opus-5-5
+effort:
+  default: high
+  ledger: medium
+
+scene:
+  target_chars: 3000   # 1シーンの想定字数（カードで個別に指定できる）
+  min_ratio: 0.6       # これより短いと差し戻す
+  max_ratio: 1.6       # これより長いと差し戻す
+  max_revisions: 2     # 批評と改稿の往復の上限。超えたら人に見せる
+
+critics: [continuity, style, reader]
+
+# 内容の判定でモデルが断ったとき、API 側で別のモデルに回す（anthropic のときだけ）
+refusal_fallback: true
+# シーンを採用するたび、章を閉じるたびに git commit する
+git_commit: false

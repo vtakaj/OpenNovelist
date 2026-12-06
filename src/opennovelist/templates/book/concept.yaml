@@ -1,0 +1,21 @@
+# 企画書。埋めたら `novelist approve concept`。承認後に書き換えると、承認は無効になる。
+# `novelist concept` で下書きを作れる（決めるのは自分）。
+title: ""
+logline: ""        # 誰が、何を求めて、何に阻まれ、どうなる話か。1文
+genre: ""
+audience: ""
+form: ""           # 短編／中編／長編／連載
+target_chars: 0    # 全体の想定字数
+pov: ""            # 視点と人称。例：三人称一元、主人公の視点で固定
+ending: ""         # 最後に何が起き、主人公がどう変わるか（先に決める）
+promises:          # 冒頭で読者に約束するもの。結末はこれに応える
+  tone: ""
+  plot: ""
+  character: ""
+seed: ""           # 着想のもと
+why_me: ""         # 自分が書く理由
+comparables: []    # 似た作品と、それとの違い
+research_needs: [] # 取材が必要なこと
+venue: ""          # 発表先（投稿先の AI 利用の規約を確かめる）
+constraints: []    # 内容の制約
+open_questions: [] # まだ決まっていないこと
