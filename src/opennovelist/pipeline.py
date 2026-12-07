@@ -1,6 +1,7 @@
 """工程の本体。各工程は、前提（ゲート）を確かめてからモデルを呼び、結果をファイルに残す。"""
 from __future__ import annotations
 
+import re
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -13,14 +14,22 @@ from pydantic import BaseModel
 
 from . import context as ctx
 from . import ledger as led
-from .book import Book, HarnessError, dump_yaml, load_yaml
+from .book import Book, HarnessError, dump_yaml, load_yaml, safe_name
 from .checks import count_chars, load_rules, run_checks
 from .compile import check_card, check_design, errors
 from .llm import Backend, LLMError, Refused, make_backend
 from .llm.base import parse_reply, strict_schema
 from .models import (
-    Audit, CardsProposal, Chapters, Concept, Critique, DesignProposal, Ideas, LedgerPatch,
-    SceneCard, scene_key,
+    Audit,
+    CardsProposal,
+    Chapters,
+    Concept,
+    Critique,
+    DesignProposal,
+    Ideas,
+    LedgerPatch,
+    SceneCard,
+    scene_key,
 )
 
 T = TypeVar("T", bound=BaseModel)
@@ -57,6 +66,9 @@ class Harness:
         system, task = self._prompt(prompt)
         for k, v in (fill or {}).items():
             task = task.replace("{{" + k + "}}", str(v))
+        left = re.findall(r"\{\{\w+\}\}", task)
+        if left:  # 埋め忘れた指示を、そのままモデルに送らない
+            raise HarnessError(f"プロンプト {prompt} に埋まっていない項目がある: {'、'.join(sorted(set(left)))}")
         # 資料を先、指示を最後に置く
         user = ctx.join(context, task)
         cfg = self.book.config
@@ -64,7 +76,7 @@ class Harness:
                       system=system, user=user, web=web,
                       schema=strict_schema(schema) if schema else None)
         last: Exception | None = None
-        for attempt in (1, 2):
+        for _attempt in (1, 2):
             reply = self.backend.complete(**kwargs)
             self.book.log_call({"role": role, "prompt": prompt, "backend": self.backend.name,
                                 "model": reply.model or kwargs["model"], "usage": reply.usage,
@@ -102,7 +114,7 @@ class Harness:
         concept = self.book.concept()
         text = self._call("researcher", "research", ctx.tag("企画", concept.logline),
                           web=True, fill={"topic": topic})
-        fname = (name or topic.replace("/", "_").replace(" ", "_")[:40]) + ".md"
+        fname = safe_name(name or topic.replace(" ", "_")[:40], "note") + ".md"
         return self.book.write(self.book.research_dir / fname, text + "\n")
 
     def _read_optional(self, rel: str) -> str:
@@ -471,7 +483,7 @@ class Harness:
                       for s in ch.scenes if b.is_accepted(s.id)]
             # 場面の切れ目は、空行と「＊」で示す
             parts += ["\n\n＊\n\n".join(bodies), ""]
-        return b.write(b.root / "export" / f"{concept.title or 'novel'}.md", "\n".join(parts))
+        return b.write(b.root / "export" / f"{safe_name(concept.title, 'novel')}.md", "\n".join(parts))
 
     def _commit(self, message: str) -> None:
         if not self.book.config.git_commit:

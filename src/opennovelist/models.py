@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 SCENE_ID = re.compile(r"^S(\d{2})-(\d{2})$")
 
@@ -70,8 +70,20 @@ class Relation(M):
     hides: str = ""
 
 
+CHARACTER_ID = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
+
+
 class Character(M):
     id: str = Field(description="英数字の短い ID。例：aoi")
+
+    @field_validator("id")
+    @classmethod
+    def _id_is_a_safe_name(cls, v: str) -> str:
+        # ID はファイル名（design/characters/ID.yaml）になる。モデルが決める値なので、ここで形を縛る
+        if not CHARACTER_ID.match(v):
+            raise ValueError(f"人物の ID は英小文字で始まる英数字と _ だけにする（例：aoi）: {v!r}")
+        return v
+
     name: str
     reading: str = ""
     role: str = Field("", description="主人公／対立する人／助ける人 など")

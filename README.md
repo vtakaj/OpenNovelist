@@ -114,10 +114,12 @@ models:
 ## 開発
 
 ```bash
-uv run pytest
+scripts/check.sh                                    # lint、偽モデルのテスト、見本 book の検査
+uv run python scripts/smoke_real.py --until cards   # 実際のモデルでの通し確認（利用枠を使う）
+git config core.hooksPath .githooks                 # push の前に check.sh を走らせる
 ```
 
-テストは偽のモデルで動き、API を呼ばない。
+変更するときの決まりは `CLAUDE.md`、セキュリティは `SECURITY.md` にある。CI（GitHub Actions）は `scripts/check.sh` を Python 3.11 と 3.13 で実行する。
 
 ## 今の制約
 

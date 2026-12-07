@@ -9,8 +9,22 @@ from opennovelist.book import Book
 from opennovelist.cli import main
 from opennovelist.llm import FakeBackend
 from opennovelist.models import (
-    Beat, CardsProposal, Chapter, Character, DesignProposal, Event, Foreshadow, Learn, LedgerPatch,
-    Place, Plot, SceneCard, SceneSlot, Secret, ValueShift, World,
+    Beat,
+    CardsProposal,
+    Chapter,
+    Character,
+    DesignProposal,
+    Event,
+    Foreshadow,
+    Learn,
+    LedgerPatch,
+    Place,
+    Plot,
+    SceneCard,
+    SceneSlot,
+    Secret,
+    ValueShift,
+    World,
 )
 from opennovelist.pipeline import Harness
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import TypeVar
@@ -11,7 +12,15 @@ import yaml
 from pydantic import BaseModel, Field, ValidationError
 
 from .models import (
-    M, Chapters, Character, Concept, Ledger, Plot, SceneCard, World, scene_key,
+    Chapters,
+    Character,
+    Concept,
+    Ledger,
+    M,
+    Plot,
+    SceneCard,
+    World,
+    scene_key,
 )
 
 T = TypeVar("T", bound=BaseModel)
@@ -77,6 +86,12 @@ def load_yaml(path: Path, model: type[T]) -> T:
         raise HarnessError(f"形式が違う: {path}\n" + "\n".join(lines)) from None
 
 
+def safe_name(text: str, fallback: str = "untitled") -> str:
+    """題名や話題をファイル名にする。パスの区切りと制御文字を除き、先頭の . を落とす。"""
+    name = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", text).strip().lstrip(".")[:60]
+    return name or fallback
+
+
 def find_root(start: Path | None = None) -> Path:
     p = (start or Path.cwd()).resolve()
     for d in [p, *p.parents]:
@@ -110,6 +125,7 @@ class Book:
     def research_dir(self) -> Path: return self.root / "research"
 
     def draft_dir(self, scene_id: str) -> Path:
+        scene_key(scene_id)  # 形の違う ID（../ を含むものなど）をパスにしない
         return self.root / "drafts" / scene_id
 
     def manuscript_path(self, scene_id: str) -> Path:
@@ -143,6 +159,7 @@ class Book:
         return all((self.design_dir / n).exists() for n in ("world.yaml", "plot.yaml", "chapters.yaml"))
 
     def card(self, scene_id: str) -> SceneCard:
+        scene_key(scene_id)
         return load_yaml(self.cards_dir / f"{scene_id}.yaml", SceneCard)
 
     def cards(self, chapter: int | None = None) -> list[SceneCard]:
@@ -155,6 +172,9 @@ class Book:
 
     # ---- 書き込み ----
     def write(self, path: Path, text: str) -> Path:
+        # モデルの出力や引数から作ったパスで、book の外へ書かない
+        if not path.resolve().is_relative_to(self.root.resolve()):
+            raise HarnessError(f"book の外には書けない: {path}")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
         return path

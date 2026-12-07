@@ -11,7 +11,6 @@ from . import context as ctx
 from .book import Book, HarnessError, find_root
 from .compile import check_design, errors
 from .llm import LLMError
-from .models import scene_key
 from .pipeline import Harness
 
 

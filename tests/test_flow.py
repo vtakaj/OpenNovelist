@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import pytest
 import yaml
+from conftest import ENDING_MARK, FUTURE_BEAT, SECRET_FACT
 
 from opennovelist import context as ctx
 from opennovelist.book import HarnessError, dump_yaml
@@ -10,9 +11,6 @@ from opennovelist.compile import check_design, errors
 from opennovelist.llm import Refused
 from opennovelist.llm.base import parse_reply, strict_schema
 from opennovelist.models import Critique, DesignProposal
-
-from conftest import ENDING_MARK, FUTURE_BEAT, SECRET_FACT
-
 
 # ---------- ゲート ----------
 
