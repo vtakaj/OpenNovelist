@@ -1,0 +1,74 @@
+name: test
+
+# scripts/check.sh を、ジョブに分けて走らせる。
+#   lint  … ruff、このリポジトリの規約、shellcheck
+#   test  … 偽モデルのテストと、見本 book の静的検査（Python 3.11 と 3.13）
+#   build … wheel を組み立て、入れた先で雛形とプロンプトが使えるか
+# ジョブ名は main のルールセット（protect-main）の必須チェックと対になっている。名前を変えると、
+# チェックが報告されず、マージできない PR になる。同じ理由で、経路フィルター（paths / paths-ignore）は
+# 付けない。matrix も使わない（ジョブ名に版が付いて、必須チェックの名前とずれる）。
+# 実際のモデルを呼ぶ確認（scripts/smoke_real.py）は、ここでは走らせない。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # 手で走らせる口。Actions の画面から回せる。
+  workflow_dispatch:
+
+# 既定では何も書けないようにする
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Action はコミットで固定する（タグは書き換えられる）。版は Dependabot が上げる
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked
+      - name: ruff と規約
+        run: scripts/check.sh lint
+      # warning までを関門にする。ubuntu の runner には shellcheck が最初から入っている
+      - name: shellcheck
+        run: |
+          shellcheck --version
+          git ls-files '*.sh' 'hooks/*' | xargs shellcheck -S warning
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      # 対応する最も古い版と、新しい版の両方で走らせる
+      # check.sh の中の uv run が使う版を、UV_PYTHON で切り替える
+      - name: テスト（Python 3.11）
+        run: scripts/check.sh test
+        env:
+          UV_PYTHON: "3.11"
+      - name: テスト（Python 3.13）
+        run: scripts/check.sh test
+        env:
+          UV_PYTHON: "3.13"
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: wheel を組み立てて、入れた先で動かす
+        run: scripts/check.sh build

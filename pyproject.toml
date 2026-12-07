@@ -3,6 +3,8 @@ name = "opennovelist"
 version = "0.1.0"
 description = "AI に小説を書かせるためのハーネス。設計をデータで持ち、工程をゲートで強制する。"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = [
     "anthropic>=1.0",

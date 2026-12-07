@@ -5,7 +5,8 @@
 
     uv run python scripts/smoke_real.py                 # 設計から書き出しまで
     uv run python scripts/smoke_real.py --until cards   # カードまでで止める
-    uv run python scripts/smoke_real.py --seed examples/last-bus --out /tmp/smoke
+    uv run python scripts/smoke_real.py --seed examples/last-bus --out "$TMPDIR/smoke"
+    uv run python scripts/smoke_real.py --out "$TMPDIR/smoke" --resume   # 途中で止まった続きから
 
 人が承認する箇所は、この確認の中では自動で承認する。重大な指摘が残った下書きは、
 指摘を記録したうえで採用して先へ進む（どこで詰まるかを最後まで見るため）。
@@ -100,18 +101,21 @@ def main() -> int:
     ap.add_argument("--seed", default=str(REPO / "examples" / "last-bus"), help="企画書と文体仕様を借りる book")
     ap.add_argument("--out", help="作業用の book を作る場所（省略すると一時フォルダ）")
     ap.add_argument("--until", choices=STAGES, default="all")
+    ap.add_argument("--resume", action="store_true", help="--out の book の続きから進める（途中で止まったとき）")
     args = ap.parse_args()
 
     seed = Path(args.seed)
     dest = Path(args.out) if args.out else Path(tempfile.mkdtemp(prefix="novelist-smoke-"))
     if dest.exists() and any(dest.iterdir()):
-        print(f"{dest} は空ではない", file=sys.stderr)
-        return 1
-    dest.mkdir(parents=True, exist_ok=True)
-    for name in SEED_FILES:
-        if (seed / name).exists():
-            shutil.copy(seed / name, dest / name)
-    (dest / "research").mkdir(exist_ok=True)
+        if not args.resume:
+            print(f"{dest} は空ではない。続きから進めるなら --resume を付ける", file=sys.stderr)
+            return 1
+    else:
+        dest.mkdir(parents=True, exist_ok=True)
+        for name in SEED_FILES:
+            if (seed / name).exists():
+                shutil.copy(seed / name, dest / name)
+        (dest / "research").mkdir(exist_ok=True)
     book = Book(dest)
     log(f"book: {dest}（backend: {book.config.backend}、{args.until} まで）")
 

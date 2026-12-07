@@ -1,12 +1,16 @@
 __pycache__/
 *.pyc
+.DS_Store
 .venv/
 .pytest_cache/
+.ruff_cache/
 dist/
 *.egg-info/
-.DS_Store
+
+# API キーなどを置くファイル。git に入れない
 .env
 .env.*
 
-# モデル呼び出しの全文の記録（大きいので、既定では管理しない）
+# モデルに渡した文面と返ってきた文面の全文。未発表の原稿や企画が入り、大きいので git に入れない。
+# 途中に / がある行は .gitignore の場所からの相対になるので、どの階層でも効くよう **/ を付けている
 **/.novelist/calls/

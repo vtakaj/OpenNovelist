@@ -1,0 +1,8 @@
+#!/bin/bash
+# 有効にする: git config core.hooksPath hooks
+# 数秒で終わる検査だけを走らせる。全部の検査は pre-push と CI が行う。
+"$(git rev-parse --show-toplevel)/scripts/check.sh" lint || {
+  echo
+  echo "hooks/pre-commit がコミットを止めた。直すか、--no-verify でこの検査を飛ばす。"
+  exit 1
+}

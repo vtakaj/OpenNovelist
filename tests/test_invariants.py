@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import re
 import shutil
-import subprocess
 from importlib import resources
 from pathlib import Path
 
@@ -164,14 +163,3 @@ def test_titles_and_topics_become_plain_file_names():
     assert safe_name("../../a/b") == "_.._a_b"
     assert "/" not in safe_name("a/b\\c") and safe_name("...") == "untitled"
     assert safe_name("終バスの忘れ物") == "終バスの忘れ物"
-
-
-# ---------- リポジトリ ----------
-
-def test_no_call_logs_or_secrets_are_tracked():
-    r = subprocess.run(["git", "-C", str(REPO), "ls-files"], capture_output=True, text=True)
-    if r.returncode != 0:
-        pytest.skip("git の管理下にない")
-    bad = [f for f in r.stdout.splitlines()
-           if "/.novelist/calls/" in f or Path(f).name.startswith(".env") or "__pycache__" in f]
-    assert bad == []

@@ -1,0 +1,7 @@
+#!/bin/bash
+# 有効にする: git config core.hooksPath hooks
+"$(git rev-parse --show-toplevel)/scripts/check.sh" lint && "$(git rev-parse --show-toplevel)/scripts/check.sh" test || {
+  echo
+  echo "hooks/pre-push が push を止めた。直すか、--no-verify でこの検査を飛ばす。"
+  exit 1
+}

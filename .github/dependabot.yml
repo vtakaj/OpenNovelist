@@ -1,31 +1,26 @@
 version: 2
 updates:
+  # CI の Action。コミットで固定しているので、版を上げるのはここに任せる
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      timezone: Asia/Tokyo
+    # 出たばかりの版は1週間待つ（乗っ取られた版を掴まないため）
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ["*"]
+
   # Python の依存（pyproject.toml と uv.lock）
   - package-ecosystem: uv
     directory: /
     schedule:
       interval: weekly
-      day: monday
-      time: "09:00"
-      timezone: Asia/Tokyo
-    cooldown:
-      default-days: 7   # 出たばかりの版は1週間待つ（乗っ取られた版を掴まないため）
-    groups:
-      python:
-        patterns: ["*"]
-        update-types: [minor, patch]
-    open-pull-requests-limit: 5
-
-  # CI の Action（コミットで固定しているので、更新はここに任せる）
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: weekly
-      day: monday
-      time: "09:00"
       timezone: Asia/Tokyo
     cooldown:
       default-days: 7
     groups:
-      actions:
+      python:
         patterns: ["*"]

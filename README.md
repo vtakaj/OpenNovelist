@@ -114,12 +114,16 @@ models:
 ## 開発
 
 ```bash
-scripts/check.sh                                    # lint、偽モデルのテスト、見本 book の検査
+scripts/check.sh                                    # lint、偽モデルのテスト、wheel の確認
 uv run python scripts/smoke_real.py --until cards   # 実際のモデルでの通し確認（利用枠を使う）
-git config core.hooksPath .githooks                 # push の前に check.sh を走らせる
+git config core.hooksPath hooks                     # コミットと push の前に検査を走らせる
 ```
 
-変更するときの決まりは `CLAUDE.md`、セキュリティは `SECURITY.md` にある。CI（GitHub Actions）は `scripts/check.sh` を Python 3.11 と 3.13 で実行する。
+変更するときの決まりは `CLAUDE.md`、セキュリティは `SECURITY.md` にある。CI（GitHub Actions）は同じ検査を `lint` `test` `build` の3つのジョブで実行し、`main` へのマージはこの3つが通った PR だけにしている。
+
+## ライセンス
+
+MIT（`LICENSE`）。
 
 ## 今の制約
 
